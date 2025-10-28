@@ -1,8 +1,9 @@
-import { StyleSheet, View, Text, Button, Modal, TextInput } from 'react-native';
-import { Table, Row } from 'react-native-table-component';
+import { StyleSheet, View, Text, Button, ScrollView } from 'react-native';
 import { useState } from 'react';
-import { Player } from '../../../types/types';
+import { Player, MatchScore } from '../../../types/types';
 import AddPlayerModal from '../components/AddPlayer';
+import TableCardGame from '../components/TableCardGame';
+import Summary from '../components/Summary';
 
 /**
  * GinGummyPage component displays the Gin Gummy card game
@@ -12,15 +13,21 @@ function GinGummyPage() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [playerName, setPlayerName] = useState<string>('');
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [matchData, setMatchData] = useState<MatchScore[]>([]);
 
   const addPlayer = () => {
-    if(players.some(player => player.name === playerName.trim())) {
-      alert('Player already exists');
+    if(playerName.trim().length === 0){
+      alert('Please enter a player name');
       return;
+    } else {
+      if (players.some(player => player.name === playerName.trim())) {
+        alert('Player already exists');
+        return;
+      }
+      setPlayers([...players, { name: playerName.trim(), id: players.length + 1, score: [] }]);
+      setPlayerName('');
+      setIsModalVisible(false);
     }
-    setPlayers([...players, { name: playerName.trim(), id: players.length + 1, score: [] }]);
-    setPlayerName('');
-    setIsModalVisible(false);
   }
 
   const removeAllPlayers = () => {
@@ -28,25 +35,39 @@ function GinGummyPage() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>♠️ Gin Gummy</Text>
-        <Text style={styles.subtitle}>Vietnamese's traditional card game</Text>
-      </View>
+    <ScrollView style={styles.container}>
 
-      <View style={styles.infoContainer}>
-        <Text style={styles.infoText}>💰 Winner take all for each match</Text>
-        <Text style={styles.infoText}>👥 Players: {players.length}</Text>
-        <View style={styles.gameArea}>
-          <View style={styles.navButtonContainer}>
-            <Button title='Add Member' onPress={() => setIsModalVisible(true)} />
-            <AddPlayerModal isModalVisible={isModalVisible} setIsModalVisible={setIsModalVisible} playerName={playerName} setPlayerName={setPlayerName} addPlayer={addPlayer} />
-            <Button title='Remove all' onPress={removeAllPlayers} />
+      <View style={styles.container}>
+        <View style={styles.content}>
+          <Text style={styles.title}>♠️ Gin Gummy</Text>
+          <Text style={styles.subtitle}>Vietnamese's traditional card game</Text>
+        </View>
+
+        <View style={styles.infoContainer}>
+          <Text style={styles.infoText}>💰 Winner take all for each match</Text>
+          <Text style={styles.infoText}>👥 Players: {players.length}</Text>
+          <View style={styles.gameArea}>
+            <View style={styles.navButtonContainer}>
+              <Button title='Add Member' disabled={players.length === 4} onPress={() => setIsModalVisible(true)} />
+              <AddPlayerModal isModalVisible={isModalVisible} setIsModalVisible={setIsModalVisible} playerName={playerName} setPlayerName={setPlayerName} addPlayer={addPlayer} />
+              <Button title='Remove all' onPress={removeAllPlayers} />
+            </View>
+            <View style={styles.tableContainer}>
+              {players.length > 0 ? (
+                <TableCardGame players={players} onMatchDataChange={setMatchData} />
+              ) : <Text style={styles.infoText}>There is no player currently</Text>}
+            </View>
+            <View style={styles.trackerArea}>
+              {players.length > 0 && (
+                <Summary players={players} matchData={matchData} />
+              )}
+            </View>
+
           </View>
-
         </View>
       </View>
-    </View>
+    </ScrollView>
+
   );
 }
 
@@ -133,7 +154,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-  }
+  },
+  tableContainer: {
+    marginTop: 20,
+    paddingVertical: 20,
+    backgroundColor: '#001f2e',
+    borderRadius: 8,
+    fontSize: 18,
+    color: '#fff',
+  },
+  trackerArea: {
+
+  },
+
 });
 
 export default GinGummyPage;

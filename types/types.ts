@@ -40,6 +40,17 @@ export type RootStackParamList = {
     GinGummy: undefined;
 };
 
+/**
+ * Match score row structure
+ * First element is the match label (e.g., "Match 1")
+ * Subsequent elements are scores for each player
+ */
+export type MatchScore = [string, ...number[]];
+
+/**
+ * Player interface for card games
+ * Tracks player information and their scores across multiple matches
+ */
 export type Player = {
     name: string;
     id: number;
