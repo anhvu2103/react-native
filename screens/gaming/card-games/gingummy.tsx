@@ -4,16 +4,19 @@ import { Player, MatchScore } from '../../../types/types';
 import AddPlayerModal from '../components/AddPlayer';
 import TableCardGame from '../components/TableCardGame';
 import Summary from '../components/Summary';
+import { useGameWithPersistence } from '../../../hooks/useGameWithPersistence';
+import { viewStoredGameData } from '../../../utils/viewStoredData';
+import DataViewer from '../components/DataViewer';
 
 /**
  * GinGummyPage component displays the Gin Gummy card game
- * Vietnamese's traditional card game interface
+ * Vietnamese's traditional card game interface with automatic persistence
  */
 function GinGummyPage() {
-  const [players, setPlayers] = useState<Player[]>([]);
+  const { players, matchData, setPlayers, setMatchData, resetGame, isLoading } = useGameWithPersistence('gingummy');
   const [playerName, setPlayerName] = useState<string>('');
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const [matchData, setMatchData] = useState<MatchScore[]>([]);
+  const [isDataViewerVisible, setIsDataViewerVisible] = useState<boolean>(false);
 
   const addPlayer = () => {
     if(playerName.trim().length === 0){
@@ -31,7 +34,22 @@ function GinGummyPage() {
   }
 
   const removeAllPlayers = () => {
-    setPlayers([]);
+    resetGame();
+  }
+
+  const debugViewData = () => {
+    setIsDataViewerVisible(true);
+  }
+
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.content}>
+          <Text style={styles.title}>♠️ Gin Gummy</Text>
+          <Text style={styles.subtitle}>Loading your game...</Text>
+        </View>
+      </View>
+    );
   }
 
   return (
@@ -48,13 +66,24 @@ function GinGummyPage() {
           <Text style={styles.infoText}>👥 Players: {players.length}</Text>
           <View style={styles.gameArea}>
             <View style={styles.navButtonContainer}>
-              <Button title='Add Member' disabled={players.length === 4} onPress={() => setIsModalVisible(true)} />
+              <View style={styles.buttonWrapper}>
+                <Button title='Add Member' disabled={players.length === 4} onPress={() => setIsModalVisible(true)} />
+              </View>
               <AddPlayerModal isModalVisible={isModalVisible} setIsModalVisible={setIsModalVisible} playerName={playerName} setPlayerName={setPlayerName} addPlayer={addPlayer} />
-              <Button title='Remove all' onPress={removeAllPlayers} />
+              <View style={styles.buttonWrapper}>
+                <Button title='View Data' onPress={debugViewData} />
+              </View>
+              <View style={styles.buttonWrapper}>
+                <Button title='Remove all' onPress={removeAllPlayers} />
+              </View>
             </View>
             <View style={styles.tableContainer}>
               {players.length > 0 ? (
-                <TableCardGame players={players} onMatchDataChange={setMatchData} />
+                <TableCardGame 
+                  players={players} 
+                  onMatchDataChange={setMatchData}
+                  initialMatchData={matchData}
+                />
               ) : <Text style={styles.infoText}>There is no player currently</Text>}
             </View>
             <View style={styles.trackerArea}>
@@ -66,6 +95,13 @@ function GinGummyPage() {
           </View>
         </View>
       </View>
+
+      <DataViewer 
+        visible={isDataViewerVisible}
+        onClose={() => setIsDataViewerVisible(false)}
+        players={players}
+        matchData={matchData}
+      />
     </ScrollView>
 
   );
@@ -120,8 +156,14 @@ const styles = StyleSheet.create({
   },
   navButtonContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
     gap: 10,
+    justifyContent: 'flex-start',
+  },
+  buttonWrapper: {
+    minWidth: 100,
+    flex: 1,
+    marginBottom: 5,
   },
   addPlayerModalContainer: {
     width: '80%',

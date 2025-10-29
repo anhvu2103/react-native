@@ -5,24 +5,39 @@ import { useState, useEffect } from "react";
 interface TableCardGameProps {
   players: Player[];
   onMatchDataChange?: (matchData: MatchScore[]) => void;
+  initialMatchData?: MatchScore[];
 }
 
-const TableCardGame = ({ players, onMatchDataChange }: TableCardGameProps) => {
+const TableCardGame = ({ players, onMatchDataChange, initialMatchData = [] }: TableCardGameProps) => {
   const playerNames = players.map(player => player.name);
   const tableHeads = ['Match', ...playerNames, 'Action'];
-  const [tableData, setTableData] = useState<MatchScore[]>([]);
+  const [tableData, setTableData] = useState<MatchScore[]>(initialMatchData);
   const [editingRowIndex, setEditingRowIndex] = useState<number | null>(null);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [rowToDelete, setRowToDelete] = useState<number | null>(null);
+  const [isInternalChange, setIsInternalChange] = useState(false);
+
+  /**
+   * Sync with initialMatchData only when NOT an internal change
+   * This prevents loops - only sync from parent when parent updates for OTHER reasons
+   */
+  useEffect(() => {
+    if (!isInternalChange && JSON.stringify(tableData) !== JSON.stringify(initialMatchData)) {
+      setTableData(initialMatchData);
+    }
+  }, [initialMatchData]);
 
   /**
    * Notify parent component when match data changes
    */
   useEffect(() => {
     if (onMatchDataChange) {
+      setIsInternalChange(true);
       onMatchDataChange(tableData);
+      // Reset flag after a brief delay
+      setTimeout(() => setIsInternalChange(false), 100);
     }
-  }, [tableData, onMatchDataChange]);
+  }, [tableData]);
 
   /**
    * Update existing matches when players list changes
