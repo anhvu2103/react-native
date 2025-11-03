@@ -7,6 +7,7 @@ import TeamSelector from './components/TeamSelector';
 import CombinedTeamWheel from './components/CombinedTeamWheel';
 import SpinWheel from './components/SpinWheel';
 import H2HStats, { MatchRecord } from './components/H2HStats';
+import MatchResultButtons from './components/MatchResultButtons';
 import { ClubTeam } from '../../data/top30UEFAClubs';
 
 interface Player {
@@ -220,57 +221,13 @@ function PesEFootballPage() {
             />
 
             {/* Match Result Buttons */}
-            {(wheelTeamA && wheelTeamB) && (
-              <Box marginTop="$4">
-                <Text style={styles.resultSectionTitle}>Select Match Result</Text>
-                <View style={[styles.resultButtonsRow, isSmallScreen && styles.resultButtonsColumn]}>
-                  <Button
-                    size="md"
-                    bgColor={currentMatchResult === 'A' ? '$green600' : '$green500'}
-                    borderRadius="$md"
-                    flex={1}
-                    onPress={() => handleMatchResult('A')}
-                  >
-                    <ButtonText fontWeight="$bold">
-                      Team A Wins
-                    </ButtonText>
-                  </Button>
-                  
-                  <Button
-                    size="md"
-                    bgColor="$gray600"
-                    borderRadius="$md"
-                    flex={1}
-                    marginHorizontal={isSmallScreen ? "$0" : "$2"}
-                    marginVertical={isSmallScreen ? "$1" : "$0"}
-                    onPress={() => handleMatchResult('draw')}
-                  >
-                    <ButtonText fontWeight="$bold">Draw</ButtonText>
-                  </Button>
-                  
-                  <Button
-                    size="md"
-                    bgColor={currentMatchResult === 'B' ? '$pink600' : '$pink500'}
-                    borderRadius="$md"
-                    flex={1}
-                    onPress={() => handleMatchResult('B')}
-                  >
-                    <ButtonText fontWeight="$bold">
-                      Team B Wins
-                    </ButtonText>
-                  </Button>
-                </View>
-                {currentMatchResult && (
-                  <Text style={styles.resultNote}>
-                    Last result: {currentMatchResult === 'draw' 
-                      ? 'Draw' 
-                      : currentMatchResult === 'A' 
-                        ? `${wheelTeamA} won` 
-                        : `${wheelTeamB} won`}
-                  </Text>
-                )}
-              </Box>
-            )}
+            <MatchResultButtons
+              teamAName={wheelTeamA}
+              teamBName={wheelTeamB}
+              currentMatchResult={currentMatchResult}
+              onResultSelected={handleMatchResult}
+              isSmallScreen={isSmallScreen}
+            />
           </View>
         )}
       </View>
@@ -414,27 +371,6 @@ const styles = StyleSheet.create({
   },
   drawStat: {
     color: '#ffc107',
-  },
-  resultSectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#fff',
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  resultButtonsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  resultButtonsColumn: {
-    flexDirection: 'column',
-  },
-  resultNote: {
-    fontSize: 12,
-    color: '#ade8f4',
-    textAlign: 'center',
-    marginTop: 8,
-    fontStyle: 'italic',
   },
 });
 
