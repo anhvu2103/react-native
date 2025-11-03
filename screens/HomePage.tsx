@@ -21,7 +21,7 @@ function HomePage({ navigation }: HomePageProps) {
       </View>
 
       <View style={styles.buttonContainer}>
-        <View style={styles.button}>
+        {/* <View style={styles.button}>
           <Button
             title="Explore Planets"
             onPress={() => navigation.navigate('List')}
@@ -34,7 +34,7 @@ function HomePage({ navigation }: HomePageProps) {
             onPress={() => navigation.navigate('Settings')}
             color="#1e085a"
           />
-        </View>
+        </View> */}
         <View style={styles.button}>
           <Button
             title="Gaming"

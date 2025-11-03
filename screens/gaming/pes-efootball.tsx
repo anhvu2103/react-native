@@ -1,10 +1,12 @@
-import { StyleSheet, View, Text, ScrollView, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, useWindowDimensions, Alert } from 'react-native';
 import { useState } from 'react';
+import { Box, Button, ButtonText } from '@gluestack-ui/themed';
 import PlayerManager from './components/PlayerManager';
 import TeamWheel from './components/TeamWheel';
 import TeamSelector from './components/TeamSelector';
 import CombinedTeamWheel from './components/CombinedTeamWheel';
 import SpinWheel from './components/SpinWheel';
+import H2HStats, { MatchRecord } from './components/H2HStats';
 import { ClubTeam } from '../../data/top30UEFAClubs';
 
 interface Player {
@@ -26,6 +28,21 @@ function PesEFootballPage() {
   const [wheelTeamA, setWheelTeamA] = useState<string | null>(null);
   const [wheelTeamB, setWheelTeamB] = useState<string | null>(null);
   
+  // H2H (Head-to-Head) tracking state
+  const [h2hStats, setH2hStats] = useState<{
+    teamAWins: number;
+    teamBWins: number;
+    draws: number;
+  }>({
+    teamAWins: 0,
+    teamBWins: 0,
+    draws: 0,
+  });
+  const [currentMatchResult, setCurrentMatchResult] = useState<'A' | 'B' | 'draw' | null>(null);
+  
+  // Match history to track which teams won/lost
+  const [matchHistory, setMatchHistory] = useState<MatchRecord[]>([]);
+  
   // Calculate responsive sizes
   const spinWheelSize = isSmallScreen ? Math.min(windowWidth - 80, 350) : 400;
   const wheelSize = isSmallScreen ? Math.min(windowWidth - 80, 400) : 400;
@@ -37,6 +54,57 @@ function PesEFootballPage() {
    */
   const handleTeamsGenerated = (teamA: Player[], teamB: Player[]) => {
     setCurrentTeams({ teamA, teamB });
+    setCurrentMatchResult(null); // Reset match result when teams change
+  };
+
+  /**
+   * Handle winning team selection
+   * @param winner - 'A', 'B', or 'draw'
+   */
+  const handleMatchResult = (winner: 'A' | 'B' | 'draw') => {
+    if (!wheelTeamA || !wheelTeamB) {
+      Alert.alert('Error', 'Please select teams for both Team A and Team B first.');
+      return;
+    }
+
+    setCurrentMatchResult(winner);
+    setH2hStats((prev) => {
+      const updated = { ...prev };
+      if (winner === 'A') {
+        updated.teamAWins += 1;
+      } else if (winner === 'B') {
+        updated.teamBWins += 1;
+      } else {
+        updated.draws += 1;
+      }
+      return updated;
+    });
+
+    // Record match in history with team names
+    const matchRecord: MatchRecord = {
+      id: Date.now(),
+      teamAName: wheelTeamA,
+      teamBName: wheelTeamB,
+      result: winner,
+      timestamp: Date.now(),
+    };
+    setMatchHistory((prev) => [matchRecord, ...prev]);
+
+    const winnerName = winner === 'A' ? wheelTeamA : winner === 'B' ? wheelTeamB : 'Draw';
+    Alert.alert(
+      'Match Result Recorded! 🎉',
+      `${winner === 'draw' ? 'The match ended in a draw!' : `${winnerName} won the match!`}`
+    );
+  };
+
+
+  /**
+   * Handle reset H2H statistics
+   */
+  const handleResetH2H = () => {
+    setH2hStats({ teamAWins: 0, teamBWins: 0, draws: 0 });
+    setCurrentMatchResult(null);
+    setMatchHistory([]);
   };
 
   return (
@@ -112,28 +180,101 @@ function PesEFootballPage() {
               <View style={[styles.teamDisplay, styles.teamADisplay]}>
                 <View style={styles.teamHeader}>
                   <Text style={styles.teamDisplayTitle}>Team A</Text>
+                  {currentMatchResult === 'A' && <Text style={styles.winnerBadge}>✓ Winner</Text>}
                 </View>
+                <Text style={styles.teamName}>{wheelTeamA ?? 'Not selected'}</Text>
                 {currentTeams?.teamA.map((player) => (
                   <Text key={player.id} style={styles.teamPlayerName}>
-                    Player: {player.name} - Team: {wheelTeamA ?? '—'}
+                    • {player.name}
                   </Text>
                 ))}
+                {(!currentTeams?.teamA || currentTeams.teamA.length === 0) && (
+                  <Text style={styles.teamPlayerName}>No players assigned</Text>
+                )}
               </View>
 
               <View style={[styles.teamDisplay, styles.teamBDisplay]}>
                 <View style={styles.teamHeader}>
                   <Text style={styles.teamDisplayTitle}>Team B</Text>
+                  {currentMatchResult === 'B' && <Text style={styles.winnerBadge}>✓ Winner</Text>}
                 </View>
+                <Text style={styles.teamName}>{wheelTeamB ?? 'Not selected'}</Text>
                 {currentTeams?.teamB.map((player) => (
                   <Text key={player.id} style={styles.teamPlayerName}>
-                    Player: {player.name} - Team: {wheelTeamB ?? '—'}
+                    • {player.name}
                   </Text>
                 ))}
+                {(!currentTeams?.teamB || currentTeams.teamB.length === 0) && (
+                  <Text style={styles.teamPlayerName}>No players assigned</Text>
+                )}
               </View>
             </View>
+
+            {/* H2H Statistics */}
+            <H2HStats
+              teamAName={wheelTeamA}
+              teamBName={wheelTeamB}
+              h2hStats={h2hStats}
+              matchHistory={matchHistory}
+              onReset={handleResetH2H}
+            />
+
+            {/* Match Result Buttons */}
+            {(wheelTeamA && wheelTeamB) && (
+              <Box marginTop="$4">
+                <Text style={styles.resultSectionTitle}>Select Match Result</Text>
+                <View style={[styles.resultButtonsRow, isSmallScreen && styles.resultButtonsColumn]}>
+                  <Button
+                    size="md"
+                    bgColor={currentMatchResult === 'A' ? '$green600' : '$green500'}
+                    borderRadius="$md"
+                    flex={1}
+                    onPress={() => handleMatchResult('A')}
+                  >
+                    <ButtonText fontWeight="$bold">
+                      Team A Wins
+                    </ButtonText>
+                  </Button>
+                  
+                  <Button
+                    size="md"
+                    bgColor="$gray600"
+                    borderRadius="$md"
+                    flex={1}
+                    marginHorizontal={isSmallScreen ? "$0" : "$2"}
+                    marginVertical={isSmallScreen ? "$1" : "$0"}
+                    onPress={() => handleMatchResult('draw')}
+                  >
+                    <ButtonText fontWeight="$bold">Draw</ButtonText>
+                  </Button>
+                  
+                  <Button
+                    size="md"
+                    bgColor={currentMatchResult === 'B' ? '$pink600' : '$pink500'}
+                    borderRadius="$md"
+                    flex={1}
+                    onPress={() => handleMatchResult('B')}
+                  >
+                    <ButtonText fontWeight="$bold">
+                      Team B Wins
+                    </ButtonText>
+                  </Button>
+                </View>
+                {currentMatchResult && (
+                  <Text style={styles.resultNote}>
+                    Last result: {currentMatchResult === 'draw' 
+                      ? 'Draw' 
+                      : currentMatchResult === 'A' 
+                        ? `${wheelTeamA} won` 
+                        : `${wheelTeamB} won`}
+                  </Text>
+                )}
+              </Box>
+            )}
           </View>
         )}
       </View>
+
     </ScrollView>
   );
 }
@@ -245,6 +386,55 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#fff',
     marginBottom: 8,
+  },
+  teamName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 8,
+    textAlign: 'center',
+    paddingVertical: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 6,
+  },
+  winnerBadge: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#06d6a0',
+    backgroundColor: 'rgba(6, 214, 160, 0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  teamAStat: {
+    color: '#06d6a0',
+  },
+  teamBStat: {
+    color: '#f72585',
+  },
+  drawStat: {
+    color: '#ffc107',
+  },
+  resultSectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  resultButtonsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  resultButtonsColumn: {
+    flexDirection: 'column',
+  },
+  resultNote: {
+    fontSize: 12,
+    color: '#ade8f4',
+    textAlign: 'center',
+    marginTop: 8,
+    fontStyle: 'italic',
   },
 });
 
