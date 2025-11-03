@@ -1,5 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { GluestackUIProvider } from '@gluestack-ui/themed';
+import { config } from '@gluestack-ui/config';
 import HomePage from './screens/HomePage';
 import ListPage from './screens/ListPage';
 import AccountSettingsPage from './screens/AccountSettingsPage';
@@ -24,8 +26,9 @@ const Stack = createNativeStackNavigator();
  */
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
+    <GluestackUIProvider config={config}>
+      <NavigationContainer>
+        <Stack.Navigator
         initialRouteName="Home"
         screenOptions={{
           headerStyle: {
@@ -116,6 +119,7 @@ export default function App() {
           }}
         />
       </Stack.Navigator>
-    </NavigationContainer>
+      </NavigationContainer>
+    </GluestackUIProvider>
   );
 }

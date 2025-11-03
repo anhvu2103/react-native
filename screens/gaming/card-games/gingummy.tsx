@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#023047',
-    padding: 20,
+    padding: 8,
   },
   content: {
     alignItems: 'center',
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     backgroundColor: '#023047',
-    padding: 24,
+    padding: 8,
     borderRadius: 12,
     gap: 12,
     borderWidth: 2,
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   gameArea: {
     marginTop: 20,
-    padding: 40,
+    padding: 16,
     backgroundColor: '#001f2e',
     borderRadius: 8,
     fontSize: 18,
