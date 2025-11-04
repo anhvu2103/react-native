@@ -8,6 +8,7 @@ import CombinedTeamWheel from './components/CombinedTeamWheel';
 import SpinWheel from './components/SpinWheel';
 import H2HStats, { MatchRecord } from './components/H2HStats';
 import MatchResultButtons from './components/MatchResultButtons';
+import CurrentMatchTeams from './components/CurrentMatchTeams';
 import { ClubTeam } from '../../data/top30UEFAClubs';
 
 interface Player {
@@ -22,13 +23,13 @@ interface Player {
 function PesEFootballPage() {
   const windowWidth = useWindowDimensions().width;
   const isSmallScreen = windowWidth < 800;
-  
+
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentTeams, setCurrentTeams] = useState<{ teamA: Player[]; teamB: Player[] } | null>(null);
   const [selectedClubTeam, setSelectedClubTeam] = useState<ClubTeam | null>(null);
   const [wheelTeamA, setWheelTeamA] = useState<string | null>(null);
   const [wheelTeamB, setWheelTeamB] = useState<string | null>(null);
-  
+
   // H2H (Head-to-Head) tracking state
   const [h2hStats, setH2hStats] = useState<{
     teamAWins: number;
@@ -40,10 +41,10 @@ function PesEFootballPage() {
     draws: 0,
   });
   const [currentMatchResult, setCurrentMatchResult] = useState<'A' | 'B' | 'draw' | null>(null);
-  
+
   // Match history to track which teams won/lost
   const [matchHistory, setMatchHistory] = useState<MatchRecord[]>([]);
-  
+
   // Calculate responsive sizes
   const spinWheelSize = isSmallScreen ? Math.min(windowWidth - 80, 350) : 400;
   const wheelSize = isSmallScreen ? Math.min(windowWidth - 80, 400) : 400;
@@ -114,7 +115,7 @@ function PesEFootballPage() {
         <Text style={styles.title}>⚽ PES/eFootball</Text>
         <Text style={styles.subtitle}>Team Randomizer</Text>
       </View>
-      
+
       {/* SpinWheel with Team Mode */}
       {/* <View style={{ marginTop: 30, alignItems: 'center' }}>
         <Text style={[styles.sectionTitle, isSmallScreen && styles.sectionTitleSmall]}>
@@ -133,20 +134,15 @@ function PesEFootballPage() {
       </View> */}
 
       <View style={styles.gameContainer}>
-        {/* UEFA Club Team Selection */}
-        {/* <TeamSelector 
-          onTeamSelected={setSelectedClubTeam}
-          selectedTeam={selectedClubTeam}
-        /> */}
 
         {/* Player Management */}
-        <PlayerManager 
-          players={players} 
-          onPlayersChange={setPlayers} 
+        <PlayerManager
+          players={players}
+          onPlayersChange={setPlayers}
         />
 
         {/* Team Randomization Wheel */}
-        <TeamWheel 
+        <TeamWheel
           players={players}
           onTeamsGenerated={handleTeamsGenerated}
         />
@@ -161,7 +157,7 @@ function PesEFootballPage() {
               size={wheelSize}
             />
           </View>
-          
+
           <View style={[styles.wheelColumn, isSmallScreen && styles.wheelColumnFull]}>
             <CombinedTeamWheel
               initialMode="mixed"
@@ -173,45 +169,17 @@ function PesEFootballPage() {
         </View>
 
         {/* Current Teams Display */}
-        {(currentTeams || wheelTeamA || wheelTeamB) && (
-          <View style={styles.teamsContainer}>
-            <Text style={styles.teamsTitle}>🏆 Current Match Teams</Text>
+        <CurrentMatchTeams
+          teamAName={wheelTeamA}
+          teamBName={wheelTeamB}
+          currentTeams={currentTeams}
+          currentMatchResult={currentMatchResult}
+          isSmallScreen={isSmallScreen}
+        />
 
-            <View style={[styles.teamsRow, isSmallScreen && styles.teamsRowColumn]}>
-              <View style={[styles.teamDisplay, styles.teamADisplay]}>
-                <View style={styles.teamHeader}>
-                  <Text style={styles.teamDisplayTitle}>Team A</Text>
-                  {currentMatchResult === 'A' && <Text style={styles.winnerBadge}>✓ Winner</Text>}
-                </View>
-                <Text style={styles.teamName}>{wheelTeamA ?? 'Not selected'}</Text>
-                {currentTeams?.teamA.map((player) => (
-                  <Text key={player.id} style={styles.teamPlayerName}>
-                    • {player.name}
-                  </Text>
-                ))}
-                {(!currentTeams?.teamA || currentTeams.teamA.length === 0) && (
-                  <Text style={styles.teamPlayerName}>No players assigned</Text>
-                )}
-              </View>
-
-              <View style={[styles.teamDisplay, styles.teamBDisplay]}>
-                <View style={styles.teamHeader}>
-                  <Text style={styles.teamDisplayTitle}>Team B</Text>
-                  {currentMatchResult === 'B' && <Text style={styles.winnerBadge}>✓ Winner</Text>}
-                </View>
-                <Text style={styles.teamName}>{wheelTeamB ?? 'Not selected'}</Text>
-                {currentTeams?.teamB.map((player) => (
-                  <Text key={player.id} style={styles.teamPlayerName}>
-                    • {player.name}
-                  </Text>
-                ))}
-                {(!currentTeams?.teamB || currentTeams.teamB.length === 0) && (
-                  <Text style={styles.teamPlayerName}>No players assigned</Text>
-                )}
-              </View>
-            </View>
-
-            {/* H2H Statistics */}
+        {/* H2H Statistics */}
+        {(wheelTeamA || wheelTeamB) && (
+          <>
             <H2HStats
               teamAName={wheelTeamA}
               teamBName={wheelTeamB}
@@ -228,7 +196,7 @@ function PesEFootballPage() {
               onResultSelected={handleMatchResult}
               isSmallScreen={isSmallScreen}
             />
-          </View>
+          </>
         )}
       </View>
 
@@ -277,29 +245,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
   },
-  teamsContainer: {
-    backgroundColor: '#001f2e',
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 20,
-    borderWidth: 2,
-    borderColor: '#4cc9f0',
-  },
-  teamsTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#fff',
-    textAlign: 'center',
-    marginBottom: 15,
-  },
-  teamsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  teamsRowColumn: {
-    flexDirection: 'column',
-  },
   sectionTitle: {
     color: '#fff',
     fontSize: 18,
@@ -307,61 +252,6 @@ const styles = StyleSheet.create({
   },
   sectionTitleSmall: {
     fontSize: 16,
-  },
-  teamDisplay: {
-    flex: 1,
-    padding: 15,
-    borderRadius: 12,
-    borderWidth: 2,
-    minWidth: 0, // Allows flex items to shrink below content size
-  },
-  teamADisplay: {
-    backgroundColor: 'rgba(6, 214, 160, 0.2)',
-    borderColor: '#06d6a0',
-  },
-  teamBDisplay: {
-    backgroundColor: 'rgba(247, 37, 133, 0.2)',
-    borderColor: '#f72585',
-  },
-  teamHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  teamDisplayTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  teamPlayerName: {
-    fontSize: 14,
-    color: '#ade8f4',
-    marginBottom: 5,
-  },
-  teamClubLabel: {
-    fontSize: 14,
-    color: '#fff',
-    marginBottom: 8,
-  },
-  teamName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 8,
-    textAlign: 'center',
-    paddingVertical: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 6,
-  },
-  winnerBadge: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#06d6a0',
-    backgroundColor: 'rgba(6, 214, 160, 0.2)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
   },
   teamAStat: {
     color: '#06d6a0',
