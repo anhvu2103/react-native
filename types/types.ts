@@ -38,6 +38,7 @@ export type RootStackParamList = {
     Blackjack: undefined;
     GoFish: undefined;
     GinGummy: undefined;
+    Billiard: undefined;
 };
 
 /**

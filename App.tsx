@@ -13,6 +13,7 @@ import PokerPage from './screens/gaming/card-games/poker';
 import BlackjackPage from './screens/gaming/card-games/blackjack';
 import GoFishPage from './screens/gaming/card-games/go-fish';
 import GinGummyPage from './screens/gaming/card-games/gingummy';
+import BilliardPage from './screens/gaming/billiard';
 
 /**
  * Root stack navigator that defines all screens in the app
@@ -109,6 +110,13 @@ export default function App() {
           component={GinGummyPage}
           options={{
             title: 'Gin Gummy',
+          }}
+        />
+        <Stack.Screen
+          name="Billiard"
+          component={BilliardPage}
+          options={{
+            title: 'Billiard',
           }}
         />
         <Stack.Screen

@@ -35,6 +35,13 @@ function GamingPage({ navigation }: GamingPageProps) {
             color="#1e085a"
           />
         </View>
+        <View style={styles.button}>
+          <Button
+            title="Billiard"
+            onPress={() => navigation.navigate('Billiard')}
+            color="#2d5016"
+          />
+        </View>
       </View>
     </View>
   );
