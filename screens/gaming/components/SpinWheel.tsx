@@ -1,7 +1,6 @@
 // @ts-nocheck
 import React, { useMemo, useState, useCallback } from 'react';
-import { View, Alert } from 'react-native';
-import { Box, Button, ButtonText, Text } from '@gluestack-ui/themed';
+import { View, Alert, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { G, Path, Text as SvgText } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withDecay, withTiming, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -240,11 +239,11 @@ const SpinWheel: React.FC<SpinWheelProps> = ({
 
     if (wheelItems.length === 0) {
         return (
-            <Box alignItems="center" justifyContent="center" padding="$5">
-                <Text color="#cccccc" fontSize="$md">
+            <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>
                     {teamMode ? 'No teams available' : 'Add some items to spin'}
                 </Text>
-            </Box>
+            </View>
         );
     }
 
@@ -262,53 +261,56 @@ const SpinWheel: React.FC<SpinWheelProps> = ({
     }, [teamMode, teamEntries, items, shuffleArray, rotation]);
 
     return (
-        <Box alignItems="center" position="relative">
+        <View style={styles.container}>
             {/* Shuffle Button - Top Left Corner */}
 
             {teamMode && (
-                <Box flexDirection="row" gap="$2" marginBottom="$4">
-                    <Button
-                        size="sm"
-                        variant={mode === 'clubs' ? 'solid' : 'outline'}
+                <View style={styles.modeButtonsContainer}>
+                    <TouchableOpacity
+                        style={[
+                            styles.modeButton,
+                            mode === 'clubs' && styles.modeButtonActive
+                        ]}
                         onPress={() => setMode('clubs')}
-                        bgColor={mode === 'clubs' ? '$blue400' : 'transparent'}
-                        borderColor="$blue400"
                     >
-                        <ButtonText fontSize="$xs">Clubs</ButtonText>
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={mode === 'nations' ? 'solid' : 'outline'}
+                        <Text style={[
+                            styles.modeButtonText,
+                            mode === 'clubs' && styles.modeButtonTextActive
+                        ]}>Clubs</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.modeButton,
+                            mode === 'nations' && styles.modeButtonActive
+                        ]}
                         onPress={() => setMode('nations')}
-                        bgColor={mode === 'nations' ? '$blue400' : 'transparent'}
-                        borderColor="$blue400"
                     >
-                        <ButtonText fontSize="$xs">Nations</ButtonText>
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={mode === 'mixed' ? 'solid' : 'outline'}
+                        <Text style={[
+                            styles.modeButtonText,
+                            mode === 'nations' && styles.modeButtonTextActive
+                        ]}>Nations</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.modeButton,
+                            mode === 'mixed' && styles.modeButtonActive
+                        ]}
                         onPress={() => setMode('mixed')}
-                        bgColor={mode === 'mixed' ? '$blue400' : 'transparent'}
-                        borderColor="$blue400"
                     >
-                        <ButtonText fontSize="$xs">Mixed</ButtonText>
-                    </Button>
-                    <Button
-                        // position="absolute"
-                        // top={-40}
-                        // left={0}
-                        size="sm"
-                        // borderRadius="$md"
-                        bgColor="$purple500"
+                        <Text style={[
+                            styles.modeButtonText,
+                            mode === 'mixed' && styles.modeButtonTextActive
+                        ]}>Mixed</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.shuffleButton}
                         onPress={handleShuffle}
-                        // zIndex={10}
                     >
-                        <ButtonText fontSize="$xs" fontWeight="$bold">
+                        <Text style={styles.shuffleButtonText}>
                             🔀 Shuffle
-                        </ButtonText>
-                    </Button>
-                </Box>
+                        </Text>
+                    </TouchableOpacity>
+                </View>
             )}
             {/* Wheel container with relative positioning */}
             <View style={{ position: 'relative', width: size, height: size, marginBottom: 20 }}>
@@ -381,23 +383,82 @@ const SpinWheel: React.FC<SpinWheelProps> = ({
                         elevation: 5,
                     }}
                 >
-                    <Button
+                    <TouchableOpacity
                         onPress={spin}
-                        width="100%"
-                        height="100%"
-                        borderRadius={40}
-                        bgColor="transparent"
-                        padding={0}
+                        style={styles.spinCenterButton}
                     >
-                        <ButtonText color="#fff" fontWeight="bold" fontSize={16}>
+                        <Text style={styles.spinCenterButtonText}>
                             Spin
-                        </ButtonText>
-                    </Button>
+                        </Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-        </Box>
+        </View>
     );
 };
+
+const styles = StyleSheet.create({
+    container: {
+        alignItems: 'center',
+        position: 'relative',
+    },
+    emptyContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+    },
+    emptyText: {
+        color: '#cccccc',
+        fontSize: 14,
+    },
+    modeButtonsContainer: {
+        flexDirection: 'row',
+        gap: 8,
+        marginBottom: 16,
+    },
+    modeButton: {
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: '#60a5fa',
+        backgroundColor: 'transparent',
+    },
+    modeButtonActive: {
+        backgroundColor: '#60a5fa',
+    },
+    modeButtonText: {
+        fontSize: 10,
+        color: '#60a5fa',
+    },
+    modeButtonTextActive: {
+        color: '#fff',
+    },
+    shuffleButton: {
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 6,
+        backgroundColor: '#a855f7',
+    },
+    shuffleButtonText: {
+        fontSize: 10,
+        fontWeight: 'bold',
+        color: '#fff',
+    },
+    spinCenterButton: {
+        width: '100%',
+        height: '100%',
+        borderRadius: 40,
+        backgroundColor: 'transparent',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    spinCenterButtonText: {
+        color: '#fff',
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+});
 
 export default SpinWheel;
 

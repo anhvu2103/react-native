@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TextInput, ScrollView, TouchableOpacity } from 'react-native';
-import { Box, Button, ButtonText } from '@gluestack-ui/themed';
 
 interface Player {
   id: number;
@@ -125,11 +124,11 @@ const TournamentComponent: React.FC = () => {
   };
 
   return (
-    <Box style={styles.container}>
+    <View style={styles.container}>
       <Text style={styles.title}>🎱 Tournament Score Tracker</Text>
 
       {/* Add Player Section */}
-      <Box style={styles.section}>
+      <View style={styles.section}>
         <Text style={styles.sectionTitle}>Players</Text>
         <View style={styles.addPlayerContainer}>
           <TextInput
@@ -140,9 +139,9 @@ const TournamentComponent: React.FC = () => {
             onSubmitEditing={addPlayer}
           />
           <View style={styles.buttonWrapper}>
-            <Button onPress={addPlayer} style={styles.addButton}>
-              <ButtonText>Add Player</ButtonText>
-            </Button>
+            <TouchableOpacity onPress={addPlayer} style={styles.addButton}>
+              <Text style={styles.addButtonText}>Add Player</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -163,21 +162,21 @@ const TournamentComponent: React.FC = () => {
             <Text style={styles.emptyText}>No players added yet</Text>
           )}
         </ScrollView>
-      </Box>
+      </View>
 
       {/* Score Input Section */}
       {players.length > 0 && (
-        <Box style={styles.section}>
+        <View style={styles.section}>
           <View style={styles.roundHeader}>
             <Text style={styles.sectionTitle}>Round {currentRound}</Text>
             <View style={styles.roundButtons}>
-              <Button onPress={addRound} style={styles.roundButton}>
-                <ButtonText>Add Round</ButtonText>
-              </Button>
+              <TouchableOpacity onPress={addRound} style={styles.roundButton}>
+                <Text style={styles.roundButtonText}>Add Round</Text>
+              </TouchableOpacity>
               {currentRound > 1 && (
-                <Button onPress={removeRound} style={styles.roundButton}>
-                  <ButtonText>Remove Round</ButtonText>
-                </Button>
+                <TouchableOpacity onPress={removeRound} style={styles.roundButton}>
+                  <Text style={styles.roundButtonText}>Remove Round</Text>
+                </TouchableOpacity>
               )}
             </View>
           </View>
@@ -206,19 +205,19 @@ const TournamentComponent: React.FC = () => {
               </View>
             ))}
           </ScrollView>
-        </Box>
+        </View>
       )}
 
       {/* Action Buttons */}
       {players.length > 0 && (
-        <Box style={styles.actionButtons}>
-          <Button onPress={calculateResults} style={styles.calculateButton}>
-            <ButtonText>Calculate Results</ButtonText>
-          </Button>
-          <Button onPress={resetTournament} style={styles.resetButton}>
-            <ButtonText>Reset Tournament</ButtonText>
-          </Button>
-        </Box>
+        <View style={styles.actionButtons}>
+          <TouchableOpacity onPress={calculateResults} style={styles.calculateButton}>
+            <Text style={styles.actionButtonText}>Calculate Results</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={resetTournament} style={styles.resetButton}>
+            <Text style={styles.actionButtonText}>Reset Tournament</Text>
+          </TouchableOpacity>
+        </View>
       )}
 
       {/* Results Modal */}
@@ -251,16 +250,16 @@ const TournamentComponent: React.FC = () => {
               ))}
             </ScrollView>
 
-            <Button
+            <TouchableOpacity
               onPress={() => setShowResultsModal(false)}
               style={styles.closeButton}
             >
-              <ButtonText>Close</ButtonText>
-            </Button>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
-    </Box>
+    </View>
   );
 };
 
@@ -313,6 +312,16 @@ const styles = StyleSheet.create({
   },
   addButton: {
     backgroundColor: '#2d5016',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   playerList: {
     maxHeight: 150,
@@ -360,7 +369,16 @@ const styles = StyleSheet.create({
   roundButton: {
     backgroundColor: '#2d5016',
     paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 6,
     marginLeft: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundButtonText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
   },
   scoreTable: {
     maxHeight: 400,
@@ -409,11 +427,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     marginRight: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   resetButton: {
     backgroundColor: '#dc3545',
     paddingHorizontal: 24,
     paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   modalOverlay: {
     flex: 1,
@@ -487,6 +516,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#2d5016',
     marginTop: 20,
     paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 

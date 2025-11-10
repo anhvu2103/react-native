@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Box, Button, ButtonText } from '@gluestack-ui/themed';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 interface MatchResultButtonsProps {
   teamAName: string | null;
@@ -26,44 +25,51 @@ const MatchResultButtons: React.FC<MatchResultButtonsProps> = ({
   }
 
   return (
-    <Box marginTop="$4">
+    <View style={styles.container}>
       <Text style={styles.resultSectionTitle}>Select Match Result</Text>
       <View style={[styles.resultButtonsRow, isSmallScreen && styles.resultButtonsColumn]}>
-        <Button
-          size="md"
-          bgColor={currentMatchResult === 'A' ? '$green600' : '$green500'}
-          borderRadius="$md"
-          flex={1}
+        <TouchableOpacity
+          style={[
+            styles.resultButton,
+            styles.teamAButton,
+            currentMatchResult === 'A' && styles.teamAButtonActive,
+            { flex: 1 }
+          ]}
           onPress={() => onResultSelected('A')}
         >
-          <ButtonText fontWeight="$bold">
+          <Text style={styles.resultButtonText}>
             Team A Wins
-          </ButtonText>
-        </Button>
+          </Text>
+        </TouchableOpacity>
         
-        <Button
-          size="md"
-          bgColor="$gray600"
-          borderRadius="$md"
-          flex={1}
-          marginHorizontal={isSmallScreen ? "$0" : "$2"}
-          marginVertical={isSmallScreen ? "$1" : "$0"}
+        <TouchableOpacity
+          style={[
+            styles.resultButton,
+            styles.drawButton,
+            { 
+              flex: 1,
+              marginHorizontal: isSmallScreen ? 0 : 8,
+              marginVertical: isSmallScreen ? 4 : 0
+            }
+          ]}
           onPress={() => onResultSelected('draw')}
         >
-          <ButtonText fontWeight="$bold">Draw</ButtonText>
-        </Button>
+          <Text style={styles.resultButtonText}>Draw</Text>
+        </TouchableOpacity>
         
-        <Button
-          size="md"
-          bgColor={currentMatchResult === 'B' ? '$pink600' : '$pink500'}
-          borderRadius="$md"
-          flex={1}
+        <TouchableOpacity
+          style={[
+            styles.resultButton,
+            styles.teamBButton,
+            currentMatchResult === 'B' && styles.teamBButtonActive,
+            { flex: 1 }
+          ]}
           onPress={() => onResultSelected('B')}
         >
-          <ButtonText fontWeight="$bold">
+          <Text style={styles.resultButtonText}>
             Team B Wins
-          </ButtonText>
-        </Button>
+          </Text>
+        </TouchableOpacity>
       </View>
       {currentMatchResult && (
         <Text style={styles.resultNote}>
@@ -74,11 +80,14 @@ const MatchResultButtons: React.FC<MatchResultButtonsProps> = ({
               : `Team B won (${teamBName})`}
         </Text>
       )}
-    </Box>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    marginTop: 16,
+  },
   resultSectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -92,6 +101,33 @@ const styles = StyleSheet.create({
   },
   resultButtonsColumn: {
     flexDirection: 'column',
+  },
+  resultButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teamAButton: {
+    backgroundColor: '#16a34a',
+  },
+  teamAButtonActive: {
+    backgroundColor: '#15803d',
+  },
+  drawButton: {
+    backgroundColor: '#4b5563',
+  },
+  teamBButton: {
+    backgroundColor: '#ec4899',
+  },
+  teamBButtonActive: {
+    backgroundColor: '#db2777',
+  },
+  resultButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   resultNote: {
     fontSize: 12,

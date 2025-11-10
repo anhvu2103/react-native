@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { Box, Button, ButtonText } from '@gluestack-ui/themed';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import ConfirmModal from './ConfirmModal';
 
 interface H2HStatsData {
@@ -75,7 +74,7 @@ const H2HStats: React.FC<H2HStatsProps> = ({
 
   return (
     <>
-      <Box marginTop="$4" padding="$3" backgroundColor="$blue900" borderRadius="$md">
+      <View style={styles.h2hContainer}>
         <Text style={styles.h2hTitle}>📊 Head-to-Head Statistics</Text>
         <Text style={styles.h2hSubtitle}>Team A vs Team B</Text>
         <View style={styles.h2hStatsRow}>
@@ -103,7 +102,7 @@ const H2HStats: React.FC<H2HStatsProps> = ({
         
         {/* Team Performance Stats */}
         {/* {matchHistory.length > 0 && (
-          <Box marginTop="$4" paddingTop="$3" borderTopWidth={1} borderTopColor="$blue800">
+          <View style={styles.teamPerformanceContainer}>
             <Text style={styles.teamPerformanceTitle}>🏆 Team Performance</Text>
             {Object.entries(getTeamStats())
               .sort((a, b) => (b[1].wins - b[1].losses) - (a[1].wins - a[1].losses))
@@ -128,44 +127,36 @@ const H2HStats: React.FC<H2HStatsProps> = ({
                   </View>
                 </View>
               ))}
-          </Box>
+          </View>
         )} */}
 
         {/* Toggle Match History */}
         {matchHistory.length > 0 && (
-          <Button
-            size="sm"
-            variant="outline"
-            bgColor="transparent"
-            borderColor="$blue400"
-            marginTop="$3"
+          <TouchableOpacity
+            style={styles.toggleButton}
             onPress={() => setShowMatchHistory(!showMatchHistory)}
           >
-            <ButtonText color="$blue300" fontSize="$xs">
+            <Text style={styles.toggleButtonText}>
               {showMatchHistory ? 'Hide' : 'Show'} Match History ({matchHistory.length})
-            </ButtonText>
-          </Button>
+            </Text>
+          </TouchableOpacity>
         )}
 
         {(h2hStats.teamAWins > 0 || h2hStats.teamBWins > 0 || h2hStats.draws > 0) && (
-          <Button
-            size="sm"
-            variant="outline"
-            bgColor="transparent"
-            borderColor="$red500"
-            marginTop="$2"
+          <TouchableOpacity
+            style={styles.resetButton}
             onPress={() => setResetModalVisible(true)}
           >
-            <ButtonText color="$red400" fontSize="$xs">
+            <Text style={styles.resetButtonText}>
               Reset H2H Stats
-            </ButtonText>
-          </Button>
+            </Text>
+          </TouchableOpacity>
         )}
-      </Box>
+      </View>
 
       {/* Match History List */}
       {showMatchHistory && matchHistory.length > 0 && (
-        <Box marginTop="$4" padding="$3" backgroundColor="$blue900" borderRadius="$md">
+        <View style={styles.matchHistoryContainer}>
           <Text style={styles.h2hTitle}>📜 Match History</Text>
           <ScrollView style={styles.matchHistoryScroll} nestedScrollEnabled>
             {matchHistory.map((match) => (
@@ -213,7 +204,7 @@ const H2HStats: React.FC<H2HStatsProps> = ({
               </View>
             ))}
           </ScrollView>
-        </Box>
+        </View>
       )}
 
       {/* Reset Confirmation Modal */}
@@ -236,6 +227,53 @@ const H2HStats: React.FC<H2HStatsProps> = ({
 };
 
 const styles = StyleSheet.create({
+  h2hContainer: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: '#0c4a6e',
+    borderRadius: 8,
+    marginBottom: 16,
+  },
+  matchHistoryContainer: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: '#0c4a6e',
+    borderRadius: 8,
+  },
+  toggleButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#60a5fa',
+    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 12,
+    alignItems: 'center',
+  },
+  toggleButtonText: {
+    color: '#93c5fd',
+    fontSize: 10,
+  },
+  resetButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#ef4444',
+    borderRadius: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 8,
+    alignItems: 'center',
+  },
+  resetButtonText: {
+    color: '#f87171',
+    fontSize: 10,
+  },
+  teamPerformanceContainer: {
+    marginTop: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#1e40af',
+  },
   h2hTitle: {
     fontSize: 16,
     fontWeight: 'bold',
